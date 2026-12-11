@@ -3524,10 +3524,10 @@ async def help(ctx, category: Optional[str] = None):
           detail_embed.add_field(
             name="Examples",
             value=(
-              "`$rc` — Check reactions on the default message.\\n"
-              "`$rc @member` — Check whether one member reacted to the default message.\\n"
-              "`$rc 123456789012345678` — Check everyone on another message.\\n"
-              "`$rc @member 123456789012345678` — Check one member on another message.\\n"
+              "`$rc` — Check reactions on the default message.\n"
+              "`$rc @member` — Check whether one member reacted to the default message.\n"
+              "`$rc 123456789012345678` — Check everyone on another message.\n"
+              "`$rc @member 123456789012345678` — Check one member on another message.\n"
               "`$rc <message link>` — Check everyone using a message link."
             ),
             inline=False,
@@ -3541,11 +3541,11 @@ async def help(ctx, category: Optional[str] = None):
           detail_embed.add_field(
             name="Examples",
             value=(
-              "`$snipe` — Show the latest deleted message (position 1).\\n"
-              "`$snipe 2` — Show the deleted message before the latest.\\n"
-              "`$snipe 3` — Show the third latest deleted message.\\n"
-              "`$snipe 10` — Show the tenth latest deleted message.\\n"
-              "`$snipe2` — Compact form of `$snipe 2`.\\n"
+              "`$snipe` — Show the latest deleted message (position 1).\n"
+              "`$snipe 2` — Show the deleted message before the latest.\n"
+              "`$snipe 3` — Show the third latest deleted message.\n"
+              "`$snipe 10` — Show the tenth latest deleted message.\n"
+              "`$snipe2` — Compact form of `$snipe 2`.\n"
               "`$snipe10` — Compact form of `$snipe 10`."
             ),
             inline=False,
@@ -8231,7 +8231,7 @@ class ReactionCheckView(discord.ui.View):
     def member_lines(members):
       # Display names stay readable in the embed; real mentions are placed
       # in message content so Discord can resolve them.
-      return "\\n".join(
+      return "\n".join(
         discord.utils.escape_markdown(discord.utils.escape_mentions(member.display_name))
         for member in members
       ) if members else "—"
