@@ -67,7 +67,53 @@ def dynamic_prefix(client, message):
   return PREFIX
 
 
-bot = commands.Bot(command_prefix=dynamic_prefix, intents=intents, help_command=None)
+from ui.cv2 import (
+  CV2_SUPPORTED,
+  embed_to_layout,
+  build_cv2_text_card,
+  NebulaPaginatedCV2View,
+  NebulaModularHelpView,
+  send_cv2,
+)
+
+
+class NebulaContext(commands.Context):
+  """Custom Context that upgrades Embed and text responses into gray-box Components V2 LayoutViews."""
+
+  async def send(self, content=None, *, embed=None, embeds=None, view=None, **kwargs):
+    if CV2_SUPPORTED and view is None and not embeds and not kwargs.get("poll"):
+      if embed is not None and not content:
+        return await super().send(view=embed_to_layout(embed), **kwargs)
+      if isinstance(content, str) and content.strip() and embed is None and not kwargs.get("delete_after"):
+        return await super().send(view=build_cv2_text_card(content), **kwargs)
+    return await super().send(content=content, embed=embed, embeds=embeds, view=view, **kwargs)
+
+
+class NebulaBot(commands.Bot):
+  async def get_context(self, origin, *, cls=NebulaContext):
+    return await super().get_context(origin, cls=cls)
+
+  async def setup_hook(self):
+    cog_modules = [
+      "cogs.economy_cog",
+      "cogs.levels_cog",
+      "cogs.vouches_cog",
+      "cogs.trades_cog",
+      "cogs.shop_cog",
+      "cogs.fun_cog",
+      "cogs.utility_extra_cog",
+      "cogs.games_cog",
+      "cogs.welcomer_extra_cog",
+      "cogs.automod_cog",
+      "cogs.ai_shop_cog",
+      "cogs.tickets_extra_cog",
+    ]
+    for ext in cog_modules:
+      if ext not in self.extensions:
+        await self.load_extension(ext)
+
+
+bot = NebulaBot(command_prefix=dynamic_prefix, intents=intents, help_command=None)
 
 
 # -------------------- Database --------------------
@@ -4067,15 +4113,18 @@ async def help(ctx, category: Optional[str] = None):
     return await ctx.reply(embed=embeds[0], view=view, mention_author=False)
 
   category_order = [
-    ("🛡️ Moderation", {"ban", "unban", "kick", "tempban", "mute", "unmute", "bans", "muted"}),
-    ("🛠️ Utility", {"purge", "userinfo", "avatar", "roleinfo", "serverinfo", "ping", "nick", "slowmode", "lock", "unlock", "stats", "boosts", "snipe", "cs", "remind", "history", "sync"}),
+    ("🛡️ Moderation", {"ban", "unban", "kick", "tempban", "mute", "unmute", "bans", "muted", "warn", "warnings", "clearwarnings", "setmodlog", "automod", "antispam", "antilink", "antiinvite", "badwords"}),
+    ("🛠️ Utility", {"purge", "userinfo", "avatar", "roleinfo", "serverinfo", "ping", "nick", "slowmode", "lock", "unlock", "stats", "boosts", "snipe", "cs", "remind", "history", "sync", "qrcode", "servericon", "serverbanner", "userbanner", "createembed", "botstats", "checkperms", "setbotlogs", "botlogs"}),
+    ("💰 Economy", {"balance", "daily", "work", "beg", "crime", "rob", "deposit", "withdraw", "paycoins", "slots", "baltop", "infcash", "addcash", "setcash"}),
+    ("📊 Levels", {"rank", "leaderboard", "setxp", "resetlevels"}),
+    ("🛒 Shop & Store", {"shop", "shopadd", "shopedit", "shopremove", "shoplist", "shopsetup", "shopstats", "shopname", "setshopname", "setshopltc", "setdeallog", "setfeedbackchannel", "wishlist", "buy", "cart", "track", "receipt", "coupon", "redeem", "recentorders", "payment", "setpayment", "delpayment", "tos", "settos", "shopsupport"}),
     ("👑 Roles", {"promo", "demo", "role", "fill", "addrole", "removerole"}),
-    ("⭐ Reputation", {"vouch", "vouches", "leaderboard", "lb", "top", "vouchchannel"}),
-    ("🎟️ Tickets", {'add', 'buy', 'cancelclose', 'close', 'hold', 'middleman', 'panel', 'panelbs', 'remove', 'sell', 'support', 'supportpanel', 'ticketcategory', 'ticketclaim', 'ticketclaimrole', 'ticketconfig', 'ticketkick', 'ticketlimit', 'ticketlimitoff', 'ticketlock', 'ticketlog', 'ticketpanel', 'ticketpingrole', 'ticketrename', 'ticketstats', 'ticketunclaim', 'ticketviewrole', 'ticketwelcome', 'transfer'}),
-    ("⚙️ Setup", {"stupid", "prefix", "brandname", "footertext", "commandalias", "commandlock", "commandunlock", "perm", "permall", "permsfor", "immune", "ultraimmune", "filter", "modlimit", "modlog", "welcome", "welcomeoff", "welcometext", "welcomeconfig", "autorole", "autoreset", "nuke"}),
-    ("🤖 AI", {"ai", "rr"}),
-    ("🎉 Community", {"poll", "giveaway", "echo", "announce", "reband", "spam"}),
-    ("🎮 Games", {"ttt", "tttp", "tttmode"}),
+    ("⭐ Vouches & Trades", {"vouch", "vouches", "vouchleaderboard", "vouchinfo", "delvouch", "vouchstats", "setvouchchannel", "settradechannel", "mercy", "trade", "tradeinfo", "vouchchannel", "lb", "top"}),
+    ("🎟️ Tickets", {'add', 'cancelclose', 'close', 'hold', 'middleman', 'panel', 'panelbs', 'remove', 'sell', 'support', 'supportpanel', 'ticketcategory', 'ticketclaim', 'ticketclaimrole', 'ticketconfig', 'ticketkick', 'ticketlimit', 'ticketlimitoff', 'ticketlock', 'ticketlog', 'ticketpanel', 'ticketpingrole', 'ticketrename', 'ticketstats', 'ticketunclaim', 'ticketviewrole', 'ticketwelcome', 'transfer', 'invoice', 'addcategory', 'delcategory', 'categories', 'setcategorychannel', 'setcategoryrole', 'resetticketcategories', 'setticketcategory', 'setticketrole', 'setticketlogs', 'ticket'}),
+    ("⚙️ Setup", {"stupid", "prefix", "brandname", "footertext", "commandalias", "commandlock", "commandunlock", "perm", "permall", "permsfor", "immune", "ultraimmune", "filter", "modlimit", "modlog", "welcome", "welcomeoff", "welcometext", "welcomeconfig", "autorole", "autoreset", "nuke", "setwelcome", "setleave", "setautorole", "setwelcomemsg", "welcometest", "setsupport", "setavatar", "setbanner"}),
+    ("🤖 AI", {"ai", "rr", "airestock", "stock", "clearstock", "aimanager", "aisettings", "aisetprompt"}),
+    ("🎉 Community & Fun", {"poll", "quickpoll", "giveaway", "echo", "announce", "reband", "spam", "8ball", "coinflip", "roll", "roast", "hi", "sayembed", "hack", "whisper", "dm"}),
+    ("🎮 Games", {"ttt", "tttp", "tttmode", "rps", "highlow", "roulette", "blackjack", "mines", "connect4", "wordle", "hangman", "memory", "duel", "wouldyourather", "scramble", "scramblestop", "mathrace", "mathstop", "trivia", "fasttype", "guessparty", "quizparty", "hotpotato", "splitsteal", "wordchain", "blacktea", "blackteastop", "rollgw", "drop", "gamestop"}),
     ("🔍 Reaction Check", {"rc"}),
   ]
 
@@ -4179,6 +4228,26 @@ async def help(ctx, category: Optional[str] = None):
       page_description = current_section
     else:
       page_description = candidate
+
+  if CV2_SUPPORTED:
+    modular_categories = []
+    for label, items in field_groups:
+      clean_items = []
+      for item in items:
+        clean_items.append({
+          "name": normalize_command_name(item["name"]),
+          "description": help_description(item).replace("\n", " ").strip(),
+        })
+      modular_categories.append((label, clean_items))
+    modular_view = NebulaModularHelpView(
+      ctx.author.id,
+      prefix=PREFIX,
+      categories=modular_categories,
+      total_count=len(registered),
+      bot_name=bot.user.name if bot.user else "Nebula Manager",
+      thumbnail_url=bot.user.display_avatar.url if bot.user else None,
+    )
+    return await ctx.reply(view=modular_view, mention_author=False)
 
   flush_help_page()
   if not help_embeds:
@@ -11214,7 +11283,13 @@ async def force_on_commands(ctx):
   BOT_FORCE_STOPPED = False
   await ctx.reply("✅ Nebula Manager command access has been restored.")
 
-token = os.getenv("DISCORD_TOKEN")
-if not token:
-  raise RuntimeError("Set the DISCORD_TOKEN environment variable before starting the bot.")
-bot.run(token)
+if __name__ == "__main__":
+  try:
+    from dotenv import load_dotenv
+    load_dotenv()
+  except ImportError:
+    pass
+  token = os.getenv("DISCORD_TOKEN")
+  if not token:
+    raise RuntimeError("Set the DISCORD_TOKEN environment variable before starting the bot.")
+  bot.run(token)
