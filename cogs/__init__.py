@@ -1,1 +1,0 @@
-# Nebula Manager Cogs Package

@@ -1,10 +1,10 @@
 # Nebula-Manager
-Advanced Discord moderation, economy, shop, tickets, games & management bot powered by **Discord.py Components V2** (`ui.LayoutView`, `ui.Container`, `ui.Section`, `ui.TextDisplay`, `ui.Separator`, `ui.ActionRow`).
+All-in-one Discord moderation, economy, shop, tickets, games & management bot powered by **Discord.py Components V2** (`ui.LayoutView`, `ui.Container`, `ui.Section`, `ui.TextDisplay`, `ui.Separator`, `ui.ActionRow`).
 
 ## Features
-- **300+ Working Hybrid & Prefix Commands** across Moderation, Economy, Levels, Pro Shop, Vouches, Trades, Tickets, AutoMod, Welcomer, AI Shop, Fun & Interactive Games.
-- **Components V2 UI Engine** (`ui/cv2.py`): Automatically upgrades command responses and paginated menus into sleek Components V2 container layouts with accent colors, thumbnails, separators, and interactive buttons (with graceful `discord.Embed` fallback on older `discord.py`).
-- **Modular Cogs** (`cogs/`): Cleanly separated modules sharing `moderation.sqlite3` via `utils/nebula_db.py`.
+- **Single-File Hosting**: Everything is bundled into **`bot.py`** — no extra folders needed.
+- **321 Working Commands**: Moderation, Economy, Levels, Pro Shop, Vouches, Trades, Tickets, AutoMod, Welcomer, AI Shop, Fun & Interactive Games.
+- **Gray-Box Components V2 UI**: All responses and the modular `$help` dropdown menu render in sleek Discord Components V2 containers (with `discord.Embed` fallback).
 
 ## Setup
 ```bash
