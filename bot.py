@@ -8,7 +8,7 @@ try:
 except ImportError:
     pass
 
-from nebula_manager_demo_updated import bot
+from nebula_core import bot
 
 if __name__ == "__main__":
     token = os.getenv("DISCORD_TOKEN")
